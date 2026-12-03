@@ -53,13 +53,13 @@ So the profile is a structured, linked summary of evidence that a reader can fol
 The whole application is static files that run in the browser:
 
 ```
-docs/skills.js        35 skills: how each is recognised, 3 questions each, learning steps, proof task
+docs/skills.js        34 skills: how each is recognised, 3 questions each, learning steps, proof task
 docs/engine.js        extraction, job parsing, GitHub evidence, grading, scoring, gaps, roadmap, report
 docs/index.html       the nine-step interface
 docs/engine.test.mjs  checks for the logic
 ```
 
-- **Skill extraction** matches a taxonomy of 35 skills and their common names, with word-boundary rules so that "Java" does not match "JavaScript" and the verb "excel" does not match the spreadsheet.
+- **Skill extraction** matches a taxonomy of 34 skills and their common names, with word-boundary rules so that "Java" does not match "JavaScript" and the verb "excel" does not match the spreadsheet.
 - **Job parsing** treats lines under headings such as "Nice to have", "Preferred" or "Bonus" as optional.
 - **PDF resumes** are read in the browser with pdf.js. The file is not uploaded anywhere.
 - **GitHub** repositories are read from GitHub's public API. Forks are ignored.
@@ -78,7 +78,7 @@ The design this project started from proposed React, FastAPI, PostgreSQL and an 
 | PyMuPDF | pdf.js in the browser | Same reason as above |
 | Recharts | Small hand-written SVG and CSS charts | No dependency |
 
-The cost of the taxonomy approach is that a skill outside the 35, or written in an unusual way, is missed. An LLM extractor behind a small API is the natural next step.
+The cost of the taxonomy approach is that a skill outside the 34, or written in an unusual way, is missed. An LLM extractor behind a small API is the natural next step.
 
 ## Run it locally
 
@@ -96,7 +96,7 @@ node engine.test.mjs            # logic checks
 
 ## Limitations
 
-- 35 skills, aimed at software, data and AI roles. Other fields are not covered.
+- 34 skills, aimed at software, data and AI roles. Other fields are not covered.
 - Three questions per skill is a quick check, not a thorough exam.
 - Scanned PDFs have no text layer and cannot be read; paste the text instead.
 - GitHub allows about 60 requests an hour per network without signing in.
