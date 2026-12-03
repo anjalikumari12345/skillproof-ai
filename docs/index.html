@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d3b72'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>SkillProof AI: turn real work into skill evidence</title>
+<meta name="description" content="Compare your resume, GitHub and a short assessment against a job description. See your skill gaps, a learning roadmap, and a shareable skill profile.">
+<style>
+  :root{ color-scheme:light dark; --bg:#f3f6fb; --card:#fff; --ink:#14213d; --body:#3d4a63; --muted:#64708a; --line:#d9e0ec; --accent:#1d4ed8; --navy:#1d3b72; --ok:#12805c; --warn:#b45309; --bad:#c0392b; --chip:#e8eefb; }
+  @media (prefers-color-scheme:dark){ :root{ --bg:#0e1420; --card:#171f2f; --ink:#eaf0fb; --body:#b9c4d8; --muted:#8f9cb5; --line:#2a3550; --accent:#7aa2ff; --navy:#24467f; --ok:#3ecf9a; --warn:#f0a94a; --bad:#ff7b6b; --chip:#1f2a41; } }
+  *{box-sizing:border-box}
+  body{margin:0; font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--body)}
+  [hidden]{display:none!important}
+  a{color:var(--accent)}
+  header.top{background:var(--navy); color:#fff; padding:18px 16px}
+  header.top .in{max-width:980px; margin:0 auto; display:flex; flex-wrap:wrap; gap:4px 16px; align-items:baseline}
+  header.top h1{margin:0; font-size:1.5rem}
+  header.top p{margin:0; opacity:.85; font-style:italic}
+  main{max-width:980px; margin:0 auto; padding:18px 16px 60px}
+  .steps{display:flex; gap:6px; overflow-x:auto; padding:2px 0 12px; list-style:none; margin:0}
+  .steps button{font:inherit; font-size:.82rem; white-space:nowrap; border:1px solid var(--line); background:var(--card); color:var(--muted); border-radius:999px; padding:5px 12px; cursor:pointer}
+  .steps button b{display:inline-block; min-width:1.4em; margin-right:4px}
+  .steps button.done{color:var(--ok); border-color:var(--ok)}
+  .steps button.on{background:var(--accent); border-color:var(--accent); color:#fff}
+  @media (prefers-color-scheme:dark){ .steps button.on{color:#0e1420} }
+  .steps button:disabled{opacity:.45; cursor:default}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:16px}
+  h2{margin:0 0 4px; color:var(--ink); font-size:1.3rem}
+  h3{margin:18px 0 6px; color:var(--ink); font-size:1.02rem}
+  .lead{margin:0 0 14px; color:var(--muted)}
+  label{font-weight:600; color:var(--ink); display:block; margin:12px 0 5px}
+  textarea,input[type=text],select{width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink)}
+  textarea{min-height:150px; resize:vertical}
+  button,.btn{font:inherit; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); padding:9px 16px; cursor:pointer}
+  button.primary{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
+  @media (prefers-color-scheme:dark){ button.primary{color:#0e1420} }
+  button:disabled{opacity:.5; cursor:default}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .row{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+  .nav{display:flex; justify-content:space-between; gap:8px; margin-top:18px}
+  .chips{display:flex; flex-wrap:wrap; gap:6px}
+  .chip{background:var(--chip); color:var(--ink); border-radius:999px; padding:3px 11px; font-size:.86rem}
+  .chip.opt{background:none; border:1px dashed var(--line); color:var(--muted)}
+  .note{font-size:.88rem; color:var(--muted)}
+  .status{font-size:.9rem; min-height:1.4em; color:var(--warn)}
+  table{width:100%; border-collapse:collapse; font-size:.93rem}
+  th,td{text-align:left; padding:8px 8px; border-bottom:1px solid var(--line); vertical-align:top}
+  th{font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted)}
+  .yes{color:var(--ok); font-weight:600} .no{color:var(--muted)}
+  .q{border-top:1px solid var(--line); padding:12px 0}
+  .q p{margin:0 0 8px; color:var(--ink); font-weight:600}
+  .q label{font-weight:400; margin:4px 0; display:flex; gap:8px; align-items:flex-start; color:var(--body)}
+  .q input[type=text]{max-width:260px}
+  .q .why{font-size:.88rem; margin-top:6px}
+  .ring{display:grid; grid-template-columns:150px 1fr; gap:20px; align-items:center}
+  @media (max-width:560px){ .ring{grid-template-columns:1fr} }
+  .ring svg{width:150px; height:150px}
+  .bar{display:grid; grid-template-columns:minmax(120px,210px) 1fr 76px; gap:10px; align-items:center; padding:7px 0; border-bottom:1px solid var(--line)}
+  .track{height:12px; border-radius:6px; background:var(--chip); overflow:hidden; display:flex}
+  .seg{height:100%}
+  .seg.resume{background:#5b8def} .seg.github{background:#8b5cf6} .seg.certificate{background:#14b8a6} .seg.assessment{background:#22a06b} .seg.proof{background:#f59e0b}
+  .legend{display:flex; flex-wrap:wrap; gap:4px 14px; font-size:.82rem; color:var(--muted); margin:10px 0 0}
+  .legend i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px}
+  .lvl{font-size:.8rem; font-weight:700; text-align:right}
+  .lvl.Strong{color:var(--ok)} .lvl.Developing{color:var(--warn)} .lvl.Gap{color:var(--bad)}
+  .gap,.plan,.task{border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-top:10px}
+  .gap b,.plan b,.task b{color:var(--ink)}
+  .weeks{float:right; font-size:.82rem; color:var(--muted)}
+  ol.tight{margin:6px 0 0; padding-left:20px}
+  .report{border:2px solid var(--navy); border-radius:14px; padding:22px; background:var(--card)}
+  .report h2{font-size:1.5rem}
+  .tag{display:inline-block; font-size:.74rem; border:1px solid var(--line); border-radius:999px; padding:1px 8px; margin:2px 4px 2px 0; color:var(--muted)}
+  .tag.on{border-color:var(--ok); color:var(--ok)}
+  @media print{
+    header.top,.steps,.nav,.noprint{display:none!important}
+    body{background:#fff} .card{border:0; padding:0}
+    .report{border:1px solid #999}
+  }
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><h1>SkillProof AI</h1><p>Turn real work into skill evidence</p></div></header>
+
+<main>
+  <ol class="steps noprint" id="steps" aria-label="Steps"></ol>
+
+  <!-- 1 -->
+  <section class="card" data-step="1">
+    <h2>1. Target job</h2>
+    <p class="lead">Paste the job description you are aiming for, or start from a sample.</p>
+    <div class="row">
+      <select id="sample" style="max-width:320px" aria-label="Sample job descriptions"></select>
+      <button type="button" id="useSample">Use this sample</button>
+    </div>
+    <label for="role">Job title</label>
+    <input type="text" id="role" maxlength="80" placeholder="e.g. AI Engineer">
+    <label for="jd">Job description</label>
+    <textarea id="jd" placeholder="Paste the full job description here"></textarea>
+    <h3>Skills found in this job</h3>
+    <div class="chips" id="jdSkills"></div>
+    <p class="note">Solid chips are required skills. Dashed chips are listed under “nice to have”, “preferred” or “bonus”.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="card" data-step="2" hidden>
+    <h2>2. Upload evidence</h2>
+    <p class="lead">Add what shows your skills. Everything stays in your browser; nothing is uploaded to a server.</p>
+    <label for="resume">Resume</label>
+    <div class="row" style="margin-bottom:6px">
+      <input type="file" id="resumeFile" accept=".pdf,.txt,text/plain,application/pdf" aria-label="Upload resume as PDF or text file">
+      <span class="status" id="resumeStatus" role="status"></span>
+    </div>
+    <textarea id="resume" placeholder="Paste your resume text here, or choose a PDF or text file above"></textarea>
+    <label for="gh">GitHub username or profile link</label>
+    <div class="row">
+      <input type="text" id="gh" style="max-width:340px" placeholder="e.g. octocat">
+      <button type="button" id="ghFetch">Fetch repositories</button>
+      <span class="status" id="ghStatus" role="status"></span>
+    </div>
+    <label for="certs">Certificates and courses</label>
+    <textarea id="certs" style="min-height:80px" placeholder="One per line, e.g. NPTEL Machine Learning (2025)"></textarea>
+  </section>
+
+  <!-- 3 -->
+  <section class="card" data-step="3" hidden>
+    <h2>3. Skill extraction</h2>
+    <p class="lead">What the job asks for, and where each skill shows up in your evidence.</p>
+    <div style="overflow-x:auto"><table id="matrix"></table></div>
+    <h3>Other skills in your resume</h3>
+    <div class="chips" id="otherSkills"></div>
+    <p class="note">Skills are recognised by matching a list of about 35 skills and their common names. A skill written in an unusual way can be missed: check the table and reword your resume if something is absent.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="card" data-step="4" hidden>
+    <h2>4. Assessment</h2>
+    <p class="lead">Three questions for each skill in the job. Answer without looking things up: the point is an honest picture. You can leave questions blank.</p>
+    <p class="note" id="assessCount"></p>
+    <div id="questions"></div>
+  </section>
+
+  <!-- 5 -->
+  <section class="card" data-step="5" hidden>
+    <h2>5. Results</h2>
+    <p class="lead">Each skill is scored from 0 to 100: up to 40 for evidence and up to 60 for the assessment.</p>
+    <div class="ring">
+      <svg viewBox="0 0 120 120" role="img" aria-labelledby="ringLabel"><title id="ringLabel">Readiness</title>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="var(--chip)" stroke-width="12"/>
+        <circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="314" stroke-dashoffset="314"/>
+        <text id="ringText" x="60" y="68" text-anchor="middle" font-size="28" font-weight="700" fill="currentColor">0</text>
+      </svg>
+      <div><h3 style="margin-top:0" id="readyTitle"></h3><p id="readyText" style="margin:0"></p></div>
+    </div>
+    <h3>Skill scores</h3>
+    <div id="bars"></div>
+    <div class="legend"><span><i style="background:#5b8def"></i>Resume</span><span><i style="background:#8b5cf6"></i>GitHub</span><span><i style="background:#14b8a6"></i>Certificate</span><span><i style="background:#22a06b"></i>Assessment</span><span><i style="background:#f59e0b"></i>Proof task</span></div>
+    <h3>Assessment review</h3>
+    <div id="review"></div>
+  </section>
+
+  <!-- 6 -->
+  <section class="card" data-step="6" hidden>
+    <h2>6. Skill gap analysis</h2>
+    <p class="lead">Skills below “Strong”, required ones first.</p>
+    <div id="gaps"></div>
+  </section>
+
+  <!-- 7 -->
+  <section class="card" data-step="7" hidden>
+    <h2>7. Learning roadmap</h2>
+    <p class="lead" id="roadmapLead"></p>
+    <div id="roadmap"></div>
+  </section>
+
+  <!-- 8 -->
+  <section class="card" data-step="8" hidden>
+    <h2>8. Complete proof tasks</h2>
+    <p class="lead">A proof task turns a skill into evidence someone can look at. Do the task, publish it, and paste the link. Each completed task adds 15 points to that skill.</p>
+    <div id="tasks"></div>
+  </section>
+
+  <!-- 9 -->
+  <section class="card" data-step="9" hidden>
+    <h2 class="noprint">9. Skill profile</h2>
+    <p class="lead noprint">Your report. Share the link, download it, or print it to PDF.</p>
+    <label for="name" class="noprint">Your name (shown on the report)</label>
+    <input type="text" id="name" class="noprint" maxlength="80" style="max-width:340px">
+    <div class="row noprint" style="margin:14px 0">
+      <button type="button" class="primary" id="copyLink">Copy share link</button>
+      <button type="button" id="printBtn">Print / save as PDF</button>
+      <button type="button" id="downloadBtn">Download data (JSON)</button>
+      <span class="status" id="shareStatus" role="status"></span>
+    </div>
+    <div id="reportBox"></div>
+  </section>
+
+  <!-- shared report view -->
+  <section class="card" id="shared" hidden>
+    <div id="sharedBox"></div>
+    <p class="noprint" style="margin-top:16px"><a href="./">Create your own skill profile</a></p>
+  </section>
+
+  <div class="nav noprint" id="navBar">
+    <button type="button" id="back">Back</button>
+    <span class="row"><button type="button" id="restart">Start over</button><button type="button" class="primary" id="next">Next</button></span>
+  </div>
+  <p class="status noprint" id="navStatus" role="status"></p>
+  <p class="note noprint">SkillProof AI runs entirely in your browser. Your resume and job description are saved only on this device. <a href="https://github.com/anjalikumari12345/skillproof-ai">How it works and source code</a>.</p>
+</main>
+
+<script type="module">
+  import { SAMPLE_JOBS, SKILL_BY_ID } from "./skills.js";
+  import { POINTS, buildAssessment, buildReport, buildRoadmap, decodeReport, encodeReport, extractSkills, findGaps,
+           githubEvidence, gradeAssessment, isCorrect, levelOf, parseGithubUser, parseJob, scoreSkills } from "./engine.js";
+
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const STEPS = ["Target job", "Evidence", "Extraction", "Assessment", "Results", "Gaps", "Roadmap", "Proof tasks", "Profile"];
+  const STORE = "skillproof-v1";
+  const fresh = () => ({ step: 1, reached: 1, role: "", jd: "", resume: "", certs: "", gh: "", repos: null, seed: Math.floor(Math.random() * 1e9), responses: {}, proofs: {}, name: "" });
+  let state = fresh();
+  try { state = { ...state, ...JSON.parse(localStorage.getItem(STORE) || "{}") }; } catch {}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} };
+
+  // ---------- derived data ----------
+  const job = () => parseJob(state.jd);
+  const jobSkills = () => { const j = job(); return [...j.required, ...j.optional]; };
+  const questions = () => buildAssessment(jobSkills(), state.seed);
+  const result = () => scoreSkills({ job: job(), resume: state.resume, certificates: state.certs, github: githubEvidence(state.repos || []),
+                                     assessment: gradeAssessment(questions(), state.responses), proofs: state.proofs });
+
+  // ---------- step 1 ----------
+  $("sample").append(...Object.keys(SAMPLE_JOBS).map((k) => new Option(k, k)));
+  $("useSample").onclick = () => { state.role = $("sample").value; state.jd = SAMPLE_JOBS[state.role]; $("role").value = state.role; $("jd").value = state.jd; save(); renderJobSkills(); };
+  function renderJobSkills() {
+    const j = job();
+    const chips = [...j.required.map((id) => el("span", "chip", SKILL_BY_ID[id].name)), ...j.optional.map((id) => el("span", "chip opt", SKILL_BY_ID[id].name))];
+    $("jdSkills").replaceChildren(...(chips.length ? chips : [el("span", "note", "No known skills found yet. Paste a job description, or use a sample.")]));
+  }
+  for (const [id, key] of [["role", "role"], ["jd", "jd"], ["resume", "resume"], ["certs", "certs"], ["gh", "gh"], ["name", "name"]]) {
+    $(id).value = state[key] || "";
+    $(id).addEventListener("input", () => { state[key] = $(id).value; save(); if (id === "jd") renderJobSkills(); if (id === "name") renderProfile(); });
+  }
+
+  // ---------- step 2 ----------
+  async function readPdf(buffer) {
+    const base = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build";
+    const pdfjs = await import(`${base}/pdf.min.mjs`);
+    pdfjs.GlobalWorkerOptions.workerSrc = `${base}/pdf.worker.min.mjs`;
+    const doc = await pdfjs.getDocument({ data: buffer }).promise;
+    const pages = [];
+    for (let n = 1; n <= doc.numPages; n++) {
+      const content = await (await doc.getPage(n)).getTextContent();
+      let text = "";
+      for (const item of content.items) text += item.str + (item.hasEOL ? "\n" : " ");
+      pages.push(text);
+    }
+    return pages.join("\n");
+  }
+  window.skillproofReadPdf = readPdf;      // used by the page's own checks
+  $("resumeFile").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    $("resumeStatus").textContent = "Reading…";
+    try {
+      const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+      const text = isPdf ? await readPdf(await file.arrayBuffer()) : await file.text();
+      if (!text.trim()) throw new Error("no text found (a scanned PDF has no text layer)");
+      state.resume = text.trim(); $("resume").value = state.resume; save();
+      $("resumeStatus").textContent = `Read ${state.resume.split(/\s+/).length} words from ${file.name}.`;
+    } catch (err) {
+      $("resumeStatus").textContent = `Could not read this file: ${err.message}. Paste the text instead.`;
+    }
+  };
+  $("ghFetch").onclick = async () => {
+    const user = parseGithubUser($("gh").value);
+    if (!user) { $("ghStatus").textContent = "Enter a GitHub username or a profile link."; return; }
+    $("ghStatus").textContent = "Fetching…";
+    try {
+      const res = await fetch(`https://api.github.com/users/${user}/repos?per_page=100&sort=updated`);
+      if (res.status === 404) throw new Error("no such GitHub user");
+      if (res.status === 403 || res.status === 429) throw new Error("GitHub's hourly limit for this network was reached; try again later");
+      if (!res.ok) throw new Error(`GitHub returned ${res.status}`);
+      const repos = await res.json();
+      state.repos = repos.map((r) => ({ name: r.name, html_url: r.html_url, language: r.language, description: r.description, topics: r.topics || [], fork: r.fork }));
+      save();
+      const own = state.repos.filter((r) => !r.fork).length;
+      $("ghStatus").textContent = `Found ${own} repositor${own === 1 ? "y" : "ies"} by ${user} (forks are not counted).`;
+    } catch (err) {
+      $("ghStatus").textContent = `Could not fetch: ${err.message}.`;
+    }
+  };
+  if (state.repos) $("ghStatus").textContent = `${state.repos.filter((r) => !r.fork).length} repositories loaded.`;
+
+  // ---------- step 3 ----------
+  function renderMatrix() {
+    const j = job(), inResume = extractSkills(state.resume), inCerts = extractSkills(state.certs), gh = githubEvidence(state.repos || []);
+    const head = el("tr");
+    head.append(...["Skill", "Needed", "Resume", "GitHub", "Certificate"].map((t) => el("th", "", t)));
+    const mark = (ok, text) => el("td", ok ? "yes" : "no", ok ? text || "Yes" : "-");
+    const rows = [...j.required.map((id) => [id, "Required"]), ...j.optional.map((id) => [id, "Nice to have"])].map(([id, need]) => {
+      const tr = el("tr"), repos = gh.get(id) || [];
+      tr.append(el("td", "", SKILL_BY_ID[id].name), el("td", "", need), mark(inResume.has(id)), mark(repos.length > 0, repos.slice(0, 2).map((r) => r.name).join(", ")), mark(inCerts.has(id)));
+      return tr;
+    });
+    $("matrix").replaceChildren(head, ...rows);
+    const others = result().otherSkills;
+    $("otherSkills").replaceChildren(...(others.length ? others.map((n) => el("span", "chip opt", n)) : [el("span", "note", "None.")]));
+  }
+
+  // ---------- step 4 ----------
+  function renderQuestions() {
+    const qs = questions();
+    $("assessCount").textContent = `${qs.length} questions on ${new Set(qs.map((q) => q.skill)).size} skills. Your answers are saved as you go.`;
+    let current = null;
+    const nodes = [];
+    qs.forEach((q, i) => {
+      if (q.skill !== current) { current = q.skill; nodes.push(el("h3", "", SKILL_BY_ID[q.skill].name)); }
+      const box = el("fieldset", "q");
+      box.style.border = "0"; box.style.margin = "0"; box.style.padding = "6px 0 14px";
+      const legend = el("legend", "", `${i + 1}. ${q.q}`);
+      legend.style.cssText = "font-weight:600;color:var(--ink);padding:0;margin-bottom:8px";
+      box.append(legend);
+      if (q.type === "choice") {
+        q.options.forEach((opt, n) => {
+          const label = el("label"), input = el("input");
+          input.type = "radio"; input.name = q.key; input.value = n; input.checked = String(state.responses[q.key]) === String(n);
+          input.onchange = () => { state.responses[q.key] = n; save(); };
+          label.append(input, el("span", "", opt));
+          box.append(label);
+        });
+      } else {
+        const input = el("input");
+        input.type = "text"; input.value = state.responses[q.key] || ""; input.setAttribute("aria-label", "Your answer");
+        input.oninput = () => { state.responses[q.key] = input.value; save(); };
+        box.append(input);
+      }
+      nodes.push(box);
+    });
+    $("questions").replaceChildren(...nodes);
+  }
+
+  // ---------- step 5 ----------
+  function barRow(r) {
+    const row = el("div", "bar"), track = el("div", "track");
+    for (const part of ["resume", "github", "certificate", "assessment", "proof"]) {
+      if (!r.parts[part]) continue;
+      const seg = el("div", `seg ${part}`);
+      seg.style.width = `${r.parts[part]}%`;
+      seg.title = `${part}: ${r.parts[part]} points`;
+      track.append(seg);
+    }
+    const name = el("div");
+    name.append(el("div", "", r.name), el("div", "note", (r.required ? "Required" : "Nice to have") + (r.quiz ? ` · ${r.quiz.correct}/${r.quiz.total} correct` : " · not assessed")));
+    row.append(name, track, el("div", `lvl ${r.level}`, `${r.score} · ${r.level}`));
+    return row;
+  }
+  function renderResults() {
+    const res = result();
+    $("ringArc").setAttribute("stroke-dashoffset", String(314 * (1 - res.readiness / 100)));
+    $("ringText").textContent = res.readiness;
+    $("ringLabel").textContent = `Readiness ${res.readiness} out of 100`;
+    $("readyTitle").textContent = `Readiness for ${state.role || "this job"}: ${res.readiness} / 100`;
+    const strong = res.rows.filter((r) => r.level === "Strong").length, gapCount = res.rows.filter((r) => r.level === "Gap").length;
+    const unsupported = res.rows.filter((r) => r.claimNotSupported).map((r) => r.name);
+    $("readyText").textContent = `${strong} of ${res.rows.length} skills are strong and ${gapCount} are gaps. Required skills count fully and nice-to-have skills count half.`
+      + (unsupported.length ? ` On your resume but not supported by the assessment: ${unsupported.join(", ")}.` : "");
+    $("bars").replaceChildren(...res.rows.map(barRow));
+    const qs = questions();
+    const answered = qs.filter((q) => state.responses[q.key] !== undefined && state.responses[q.key] !== "");
+    $("review").replaceChildren(...(answered.length ? answered.map((q) => {
+      const ok = isCorrect(q, state.responses[q.key]), box = el("div", "q");
+      box.append(el("p", "", `${SKILL_BY_ID[q.skill].name}: ${q.q}`));
+      const yours = q.type === "choice" ? q.options[Number(state.responses[q.key])] : state.responses[q.key];
+      box.append(el("div", ok ? "yes" : "no", `${ok ? "Correct" : "Not correct"}. Your answer: ${yours}`));
+      if (!ok && q.type === "choice") box.append(el("div", "", `Correct answer: ${q.options[q.answer]}`));
+      box.append(el("div", "why note", q.why));
+      return box;
+    }) : [el("p", "note", "You did not answer any questions, so every skill shows evidence points only. Go back to step 4 for a fuller picture.")]));
+  }
+
+  // ---------- steps 6 and 7 ----------
+  function renderGaps() {
+    const gaps = findGaps(result().rows);
+    $("gaps").replaceChildren(...(gaps.length ? gaps.map((g) => {
+      const box = el("div", "gap");
+      box.append(el("span", `weeks lvl ${g.level}`, `${g.score} · ${g.level}`), el("b", "", g.name), el("span", "note", g.required ? "  required" : "  nice to have"), el("div", "", g.reason));
+      return box;
+    }) : [el("p", "yes", "No gaps: every skill in this job is at “Strong”. Go to step 9 for your profile.")]));
+  }
+  function renderRoadmap() {
+    const plan = buildRoadmap(findGaps(result().rows));
+    const total = plan.reduce((a, p) => a + p.weeks, 0);
+    $("roadmapLead").textContent = plan.length ? `A plan of about ${total} week${total === 1 ? "" : "s"}, at a few hours a day. Required skills come first; skills you partly know get half the time.` : "Nothing to plan: there are no gaps.";
+    $("roadmap").replaceChildren(...plan.map((p) => {
+      const box = el("div", "plan"), list = el("ol", "tight");
+      p.steps.forEach((s) => list.append(el("li", "", s)));
+      box.append(el("span", "weeks", p.from === p.to ? `Week ${p.from}` : `Weeks ${p.from} to ${p.to}`), el("b", "", p.name), list);
+      const proof = el("div", "note"); proof.style.marginTop = "8px";
+      proof.append(el("b", "", "Then prove it: "), p.proof);
+      box.append(proof);
+      return box;
+    }));
+  }
+
+  // ---------- step 8 ----------
+  async function checkLink(url) {
+    const m = url.match(/^https:\/\/github\.com\/([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+?)(?:\.git)?(?:[/?#].*)?$/);
+    if (!m) return "link saved (only GitHub repository links are checked)";
+    try {
+      const res = await fetch(`https://api.github.com/repos/${m[1]}/${m[2]}`);
+      if (res.ok) return "public GitHub repository found";
+      if (res.status === 404) return null;
+      return "link saved (GitHub could not be reached to check it)";
+    } catch { return "link saved (GitHub could not be reached to check it)"; }
+  }
+  function renderTasks() {
+    const rows = result().rows;
+    const list = rows.filter((r) => r.score < 70 || state.proofs[r.id]?.done);
+    $("tasks").replaceChildren(...(list.length ? list.map((r) => {
+      const box = el("div", "task"), proof = state.proofs[r.id] || {};
+      box.append(el("span", `weeks lvl ${r.level}`, `${r.score} · ${r.level}`), el("b", "", r.name), el("div", "", SKILL_BY_ID[r.id].proof));
+      const line = el("div", "row"); line.style.marginTop = "10px";
+      const input = el("input"); input.type = "text"; input.placeholder = "https://github.com/you/your-project"; input.style.maxWidth = "420px"; input.value = proof.url || "";
+      input.setAttribute("aria-label", `Link to your work for ${r.name}`);
+      const status = el("span", "status", proof.done ? `Completed: ${proof.note || "link saved"}.` : "");
+      const button = el("button", proof.done ? "" : "primary", proof.done ? "Remove" : "Mark complete"); button.type = "button";
+      button.onclick = async () => {
+        if (proof.done) { delete state.proofs[r.id]; save(); renderTasks(); return; }
+        const url = input.value.trim();
+        if (!/^https:\/\/[^\s"'<>]+\.[^\s"'<>]+$/.test(url)) { status.textContent = "Paste a full https:// link to your work."; return; }
+        status.textContent = "Checking…"; button.disabled = true;
+        const note = await checkLink(url);
+        button.disabled = false;
+        if (note === null) { status.textContent = "That GitHub repository was not found or is private. Make it public, or check the link."; return; }
+        state.proofs[r.id] = { done: true, url, note }; save(); renderTasks();
+      };
+      line.append(input, button, status);
+      box.append(line);
+      return box;
+    }) : [el("p", "yes", "No proof tasks needed: every skill is already at “Strong”.")]));
+  }
+
+  // ---------- step 9 and the shared view ----------
+  function reportNode(r) {
+    const box = el("div", "report");
+    box.append(el("div", "note", "SkillProof AI · Skill profile"), el("h2", "", r.name || "Skill profile"));
+    box.append(el("p", "", `${r.role ? `Target role: ${r.role} · ` : ""}Readiness ${r.readiness} / 100${r.date ? ` · ${r.date}` : ""}`));
+    const table = el("table"), head = el("tr");
+    head.append(...["Skill", "Score", "Evidence"].map((t) => el("th", "", t)));
+    table.append(head);
+    for (const s of r.skills) {
+      const tr = el("tr"), ev = el("td");
+      const tag = (on, text) => el("span", `tag${on ? " on" : ""}`, text);
+      ev.append(tag(s.resume, "Resume"), tag(s.github, "GitHub"), tag(s.certificate, "Certificate"),
+                tag(Boolean(s.quiz && s.quiz.total && s.quiz.correct / s.quiz.total >= 0.5), s.quiz ? `Assessment ${s.quiz.correct}/${s.quiz.total}` : "Not assessed"));
+      const links = [...s.repos.map((x) => [x.name, x.url]), ...(s.proof ? [["proof task", s.proof]] : [])];
+      if (links.length) {
+        const line = el("div", "note");
+        links.forEach(([name, url], i) => { const a = el("a", "", name); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; line.append(i ? ", " : "", a); });
+        ev.append(line);
+      }
+      const name = el("td"); name.append(el("div", "", s.name), el("div", "note", s.required ? "Required" : "Nice to have"));
+      tr.append(name, el("td", `lvl ${levelOf(s.score)}`, `${s.score} · ${levelOf(s.score)}`), ev);
+      table.append(tr);
+    }
+    const wrap = el("div"); wrap.style.overflowX = "auto"; wrap.append(table);
+    box.append(wrap, el("p", "note", "How to read this: scores combine self-reported evidence (resume, public GitHub repositories, certificates), a short multiple-choice assessment taken unsupervised in the browser, and links to completed proof tasks. Follow the links to judge the work itself. This report is not a certification."));
+    return box;
+  }
+  const currentReport = () => buildReport({ name: state.name, role: state.role, date: new Date().toISOString().slice(0, 10), result: result() });
+  const shareUrl = () => `${location.origin}${location.pathname}#report=${encodeReport(currentReport())}`;
+  function renderProfile() { $("reportBox").replaceChildren(reportNode(decodeReport(encodeReport(currentReport())))); }
+  $("copyLink").onclick = async () => {
+    try { await navigator.clipboard.writeText(shareUrl()); $("shareStatus").textContent = "Link copied. It contains the report only, not your resume."; }
+    catch { $("shareStatus").textContent = "Copy failed. Select the address after opening: " + shareUrl().slice(0, 60) + "…"; }
+  };
+  $("printBtn").onclick = () => window.print();
+  $("downloadBtn").onclick = () => {
+    const a = el("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(decodeReport(encodeReport(currentReport())), null, 2)], { type: "application/json" }));
+    a.download = "skill-profile.json"; a.click(); URL.revokeObjectURL(a.href);
+  };
+
+  // ---------- navigation ----------
+  const RENDER = { 1: renderJobSkills, 3: renderMatrix, 4: renderQuestions, 5: renderResults, 6: renderGaps, 7: renderRoadmap, 8: renderTasks, 9: renderProfile };
+  function blocker(step) {                   // why the user cannot leave this step yet
+    if (step === 1 && job().required.length === 0) return "Add a job description that mentions at least one required skill, or use a sample.";
+    if (step === 2 && !state.resume.trim() && !(state.repos || []).length) return "Add your resume or fetch your GitHub repositories, so there is some evidence to look at.";
+    return "";
+  }
+  function go(step) {
+    state.step = Math.max(1, Math.min(9, step));
+    state.reached = Math.max(state.reached, state.step);
+    save();
+    document.querySelectorAll("section[data-step]").forEach((s) => { s.hidden = Number(s.dataset.step) !== state.step; });
+    RENDER[state.step]?.();
+    $("steps").replaceChildren(...STEPS.map((name, i) => {
+      const li = el("li"), b = el("button", i + 1 === state.step ? "on" : i + 1 < state.reached ? "done" : "");
+      b.type = "button"; b.disabled = i + 1 > state.reached;
+      if (i + 1 === state.step) b.setAttribute("aria-current", "step");
+      b.append(el("b", "", String(i + 1)), name);
+      b.onclick = () => go(i + 1);
+      li.append(b);
+      return li;
+    }));
+    $("back").disabled = state.step === 1;
+    $("next").hidden = state.step === 9;
+    $("next").textContent = state.step === 4 ? "See results" : "Next";
+    $("navStatus").textContent = "";
+    window.scrollTo({ top: 0 });
+  }
+  $("next").onclick = () => { const why = blocker(state.step); if (why) { $("navStatus").textContent = why; return; } go(state.step + 1); };
+  $("back").onclick = () => go(state.step - 1);
+  $("restart").onclick = () => {
+    if ($("restart").dataset.armed !== "1") { $("restart").dataset.armed = "1"; $("restart").textContent = "Click again to erase everything"; setTimeout(() => { $("restart").dataset.armed = ""; $("restart").textContent = "Start over"; }, 4000); return; }
+    state = fresh(); save(); location.hash = ""; location.reload();
+  };
+
+  function start() {
+    const m = location.hash.match(/^#report=(.+)$/);
+    const shared = m ? decodeReport(m[1]) : null;
+    document.querySelectorAll("section[data-step]").forEach((s) => { s.hidden = true; });
+    $("shared").hidden = !m;
+    $("steps").hidden = $("navBar").hidden = Boolean(m);
+    if (m) { $("sharedBox").replaceChildren(shared ? reportNode(shared) : el("p", "", "This report link is not valid or is incomplete.")); return; }
+    go(state.step);
+  }
+  window.addEventListener("hashchange", start);
+  start();
+</script>
+</body>
+</html>
